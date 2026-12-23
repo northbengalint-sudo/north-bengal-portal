@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NORTH BENGAL INTERNATIONAL — ERP &amp; Recruitment System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#080e1a',
+            },
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for sidebar and tables */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; background: white !important; color: black !important; padding: 20px; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- LOGIN SCREEN (Shown on Logout) -->
+  <div id="login-screen" class="hidden fixed inset-0 z-[90] bg-gradient-to-br from-navy-950 via-navy-900 to-indigo-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden fade-in">
+      <div class="bg-navy-900 px-8 py-8 text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white shadow-lg mb-4">
+          <i data-lucide="globe-2" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-wide text-white">NORTH BENGAL INTERNATIONAL</h1>
+        <p class="text-xs text-slate-400 mt-1">Enterprise ERP &amp; International Recruitment Portal</p>
+      </div>
+      <form id="login-form" class="p-8 space-y-5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Username / Email</label>
+          <input type="text" id="login-user" value="admin@northbengalintl.com" required
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
+          <input type="password" id="login-pass" value="••••••••" required
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Remember session</span>
+          </label>
+          <span class="text-indigo-600 font-medium">Demo Ready</span>
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Sign In to Dashboard</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="flex h-screen overflow-hidden">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR (DARK NAVY) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 bg-navy-900 text-slate-300 flex flex-col transition-all duration-300 -translate-x-full lg:translate-x-0 shrink-0 border-r border-slate-800">
+      <!-- Brand Header -->
+      <div class="h-16 px-4 flex items-center justify-between bg-navy-950 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-3 overflow-hidden">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
+            <i data-lucide="globe-2" class="w-5 h-5"></i>
+          </div>
+          <div class="leading-tight truncate">
+            <div class="text-sm font-extrabold text-white tracking-wide truncate" id="sidebar-brand">NORTH BENGAL</div>
+            <div class="text-[10px] font-semibold text-indigo-400 tracking-widest uppercase">INTERNATIONAL</div>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Sidebar Quick Filter -->
+      <div class="px-3 py-2.5 border-b border-slate-800/80 shrink-0">
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="sidebar-filter" type="text" placeholder="Filter 40 menus..."
+            oninput="renderSidebar(this.value)"
+            class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-800/70 border border-slate-700/60 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+      </div>
+
+      <!-- 40 Menu Items -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-4">
+        <!-- Populated dynamically by JS -->
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-slate-800 bg-navy-950/60 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
+        <span>v2.5 ERP • LocalStorage</span>
+        <span class="inline-flex items-center gap-1 text-emerald-400 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online
+        </span>
+      </div>
+    </aside>
+
+    <!-- RIGHT CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+      <!-- TOP HEADER BAR -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0 z-30">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-base lg:text-lg font-bold text-slate-900 truncate">01 Dashboard</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 truncate hidden sm:block">Executive overview &amp; real-time recruitment analytics</p>
+          </div>
+        </div>
+
+        <!-- Global Smart Search Bar -->
+        <div class="hidden md:flex items-center flex-1 max-w-md mx-2">
+          <div class="relative w-full">
+            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="header-search" type="text" placeholder="Global Smart Search (passport, candidate, visa...)"
+              onkeydown="if(event.key==='Enter'){ navigateTo('global-search', this.value); }"
+              class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none text-xs transition" />
+          </div>
+        </div>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div class="hidden xl:flex flex-col text-right leading-tight mr-1">
+            <span id="live-clock" class="text-xs font-bold text-slate-700">--:--:--</span>
+            <span id="live-date" class="text-[10px] text-slate-400">---</span>
+          </div>
+
+          <button onclick="navigateTo('global-search')" title="Smart Search" class="md:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </button>
+
+          <button onclick="showNotificationsModal()" title="Notifications" class="relative p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          </button>
+
+          <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+
+          <div class="flex items-center gap-2.5 pl-1">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">
+              NB
+            </div>
+            <div class="hidden sm:block leading-tight">
+              <div class="text-xs font-bold text-slate-800" id="header-user-name">Admin Director</div>
+              <div class="text-[10px] text-slate-500">Super Admin</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN SCROLLABLE WORKSPACE -->
+      <main id="main-content" class="flex-1 overflow-y-auto p-4 lg:p-6">
+        <!-- Active view renders here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL (For Add/Edit CRUD, View Details, Confirmations) -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-[80] bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div id="modal-card" class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
+        <h3 id="modal-title" class="text-base font-bold text-slate-900">Modal Title</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto flex-1"></div>
+      <div id="modal-footer" class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2 shrink-0"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SIDEBAR MENU STRUCTURE (ALL 40 ITEMS: 01 to 40)
+    // =========================================================================
+    const MENU_GROUPS = [
+      {
+        label: 'Overview',
+        items: [
+          { id: 'dashboard', num: '01', name: 'Dashboard', icon: 'layout-dashboard', subtitle: 'Executive overview & real-time recruitment analytics' },
+          { id: 'users', num: '02', name: 'User & Login Management', icon: 'shield-check', subtitle: 'System users, login credentials & access status' }
+        ]
+      },
+      {
+        label: 'HR & Workforce',
+        items: [
+          { id: 'hr', num: '03', name: 'HR Management', icon: 'briefcase', subtitle: 'HR policies, shifts, staffing targets & requests' },
+          { id: 'emp-reg', num: '04', name: 'Employee Registration', icon: 'user-plus', subtitle: 'Onboard new employees with department & salary' },
+          { id: 'emp-info', num: '05', name: 'Employee Information', icon: 'users', subtitle: 'Complete employee directory & profile records' },
+          { id: 'attendance', num: '06', name: 'Attendance Management', icon: 'calendar-check-2', subtitle: 'Daily check-in/out logs & status tracking' },
+          { id: 'leave', num: '07', name: 'Leave Management', icon: 'calendar-off', subtitle: 'Employee leave requests, approvals & balances' },
+          { id: 'payroll', num: '08', name: 'Salary & Payroll', icon: 'banknote', subtitle: 'Monthly salary calculation, allowances & net pay' },
+          { id: 'loan', num: '09', name: 'Advance & Loan', icon: 'hand-coins', subtitle: 'Employee advances, installments & due balances' },
+          { id: 'performance', num: '10', name: 'Performance & Discipline', icon: 'award', subtitle: 'KPI scores, warnings & commendation records' }
+        ]
+      },
+      {
+        label: 'Recruitment & Processing',
+        items: [
+          { id: 'employers', num: '11', name: 'Employer Management', icon: 'building-2', subtitle: 'Foreign & local employers with active demands' },
+          { id: 'job-orders', num: '12', name: 'Job Order & Demand', icon: 'clipboard-list', subtitle: 'Demand letters, quotas & offered salaries' },
+          { id: 'clients', num: '13', name: 'Client Management', icon: 'handshake', subtitle: 'Partner agencies, agreements & account status' },
+          { id: 'candidates', num: '14', name: 'Candidate & CV Management', icon: 'user-search', subtitle: 'Applicant pipeline, trade skills & CV status' },
+          { id: 'passports', num: '15', name: 'Passport Management', icon: 'book-user', subtitle: 'Passport custody, expiry alerts & holder details' },
+          { id: 'visas', num: '16', name: 'Visa Management', icon: 'stamp', subtitle: 'Visa stamping status, quota & expiry tracking' },
+          { id: 'recruitment', num: '17', name: 'Recruitment Management', icon: 'workflow', subtitle: 'End-to-end candidate deployment pipeline' },
+          { id: 'travel', num: '18', name: 'Travel & Ticket Management', icon: 'plane-takeoff', subtitle: 'Flight bookings, PNR, airlines & departure logs' },
+          { id: 'medical', num: '19', name: 'Medical Management', icon: 'stethoscope', subtitle: 'GAMCA & medical fitness status tracking' },
+          { id: 'training', num: '20', name: 'Training Management', icon: 'graduation-cap', subtitle: 'Skill training centers, batches & certificates' }
+        ]
+      },
+      {
+        label: 'Accounts & Finance',
+        items: [
+          { id: 'payments', num: '21', name: 'Payment Management', icon: 'credit-card', subtitle: 'Candidate & client invoices, paid/due tracking' },
+          { id: 'deposits', num: '22', name: 'Deposit Management', icon: 'landmark', subtitle: 'Security deposits, bank slips & refund status' },
+          { id: 'income', num: '23', name: 'Income Management', icon: 'trending-up', subtitle: 'Revenue streams, categories & incoming funds' },
+          { id: 'expense', num: '24', name: 'Expense Management', icon: 'trending-down', subtitle: 'Operational expenses & approval workflow' },
+          { id: 'accounts', num: '25', name: 'Accounts & Finance', icon: 'wallet', subtitle: 'Profit & loss summary and general ledger' }
+        ]
+      },
+      {
+        label: 'Operations & CRM',
+        items: [
+          { id: 'suppliers', num: '26', name: 'Supplier & Vendor', icon: 'truck', subtitle: 'Ticket agents, medical centers & payables' },
+          { id: 'assets', num: '27', name: 'Asset & Inventory', icon: 'package', subtitle: 'Office equipment, serial numbers & condition' },
+          { id: 'departments', num: '28', name: 'Department Management', icon: 'network', subtitle: 'Company departments, heads & headcount' },
+          { id: 'branches', num: '29', name: 'Branch Management', icon: 'map-pin', subtitle: 'Dhaka HQ, Chattogram, Sylhet & regional offices' },
+          { id: 'crm', num: '30', name: 'Marketing & CRM', icon: 'megaphone', subtitle: 'Leads, follow-up dates & conversion pipeline' },
+          { id: 'documents', num: '31', name: 'Document Management', icon: 'folder-open', subtitle: 'Contracts, NOCs, demand letters & agreements' },
+          { id: 'notices', num: '32', name: 'Notice & Task Management', icon: 'bell-ring', subtitle: 'Office notices, assigned tasks & priorities' }
+        ]
+      },
+      {
+        label: 'Analytics & System',
+        items: [
+          { id: 'reports', num: '33', name: 'Reports & Analytics', icon: 'bar-chart-3', subtitle: 'Summary analytics & CSV report downloads' },
+          { id: 'global-search', num: '34', name: 'Global Smart Search', icon: 'search-check', subtitle: 'Instant search across all ERP modules' },
+          { id: 'print-center', num: '35', name: 'Print & PDF Center', icon: 'printer', subtitle: 'Generate printable reports & PDF layouts' },
+          { id: 'settings', num: '36', name: 'Settings', icon: 'settings', subtitle: 'Company profile, currency & system preferences' },
+          { id: 'roles', num: '37', name: 'Role & Permission', icon: 'lock-keyhole', subtitle: 'Role-based access control matrix' },
+          { id: 'backup', num: '38', name: 'Database & Backup', icon: 'database-backup', subtitle: 'Export/Import JSON backup & reset demo data' },
+          { id: 'audit', num: '39', name: 'Activity & Audit Log', icon: 'history', subtitle: 'Automatic chronological system activity trail' },
+          { id: 'logout', num: '40', name: 'Logout', icon: 'log-out', subtitle: 'End current session securely' }
+        ]
+      }
+    ];
+
+    const ALL_MENU_ITEMS = MENU_GROUPS.flatMap(g => g.items);
+
+    // =========================================================================
+    // 2. SCHEMA DEFINITIONS FOR DYNAMIC CRUD MODULES
+    // =========================================================================
+    const MODULE_SCHEMAS = {
+      users: {
+        title: 'User Accounts',
+        columns: [
+          { key: 'fullName', label: 'Full Name', type: 'text', required: true },
+          { key: 'email', label: 'Email / Login ID', type: 'email', required: true },
+          { key: 'role', label: 'Role', type: 'select', options: ['Super Admin', 'HR Manager', 'Accountant', 'Recruitment Officer', 'Branch Manager'] },
+          { key: 'branch', label: 'Branch', type: 'text' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive', 'Suspended'], badge: true }
+        ]
+      },
+      hr: {
+        title: 'HR Records & Policies',
+        columns: [
+          { key: 'policyTitle', label: 'Policy / Task', type: 'text', required: true },
+          { key: 'category', label: 'Category', type: 'select', options: ['Policy', 'Onboarding', 'Shift', 'Appraisal', 'Compliance'] },
+          { key: 'owner', label: 'HR Owner', type: 'text' },
+          { key: 'effectiveDate', label: 'Effective Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Pending', 'Completed'], badge: true }
+        ]
+      },
+      'emp-info': {
+        title: 'Employees',
+        columns: [
+          { key: 'empId', label: 'Emp ID', type: 'text', required: true },
+          { key: 'name', label: 'Full Name', type: 'text', required: true },
+          { key: 'department', label: 'Department', type: 'text' },
+          { key: 'designation', label: 'Designation', type: 'text' },
+          { key: 'phone', label: 'Phone', type: 'text' },
+          { key: 'salary', label: 'Basic Salary', type: 'number' },
+          { key: 'joinDate', label: 'Joining Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'On Leave', 'Resigned'], badge: true }
+        ]
+      },
+      attendance: {
+        title: 'Attendance Logs',
+        columns: [
+          { key: 'date', label: 'Date', type: 'date', required: true },
+          { key: 'empName', label: 'Employee Name', type: 'text', required: true },
+          { key: 'checkIn', label: 'Check In', type: 'text' },
+          { key: 'checkOut', label: 'Check Out', type: 'text' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Present', 'Late', 'Absent'], badge: true }
+        ]
+      },
+      leave: {
+        title: 'Leave Requests',
+        columns: [
+          { key: 'empName', label: 'Employee', type: 'text', required: true },
+          { key: 'leaveType', label: 'Type', type: 'select', options: ['Casual', 'Sick', 'Annual', 'Emergency'] },
+          { key: 'fromDate', label: 'From', type: 'date' },
+          { key: 'toDate', label: 'To', type: 'date' },
+          { key: 'days', label: 'Days', type: 'number' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Pending', 'Approved', 'Rejected'], badge: true }
+        ],
+        actions: ['approveReject']
+      },
+      payroll: {
+        title: 'Monthly Payroll',
+        columns: [
+          { key: 'month', label: 'Month', type: 'text', required: true },
+          { key: 'empName', label: 'Employee', type: 'text', required: true },
+          { key: 'basic', label: 'Basic', type: 'number' },
+          { key: 'allowance', label: 'Allowance', type: 'number' },
+          { key: 'deduction', label: 'Deduction', type: 'number' },
+          { key: 'netPay', label: 'Net Pay', type: 'number' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Paid', 'Unpaid', 'Processing'], badge: true }
+        ],
+        actions: ['markPaid']
+      },
+      loan: {
+        title: 'Advances & Loans',
+        columns: [
+          { key: 'empName', label: 'Employee', type: 'text', required: true },
+          { key: 'amount', label: 'Loan Amount', type: 'number' },
+          { key: 'installment', label: 'Monthly Installment', type: 'number' },
+          { key: 'balanceDue', label: 'Balance Due', type: 'number' },
+          { key: 'date', label: 'Issued Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Cleared'], badge: true }
+        ]
+      },
+      performance: {
+        title: 'Performance & Discipline',
+        columns: [
+          { key: 'empName', label: 'Employee', type: 'text', required: true },
+          { key: 'period', label: 'Period', type: 'text' },
+          { key: 'kpiScore', label: 'KPI Score (%)', type: 'number' },
+          { key: 'recordType', label: 'Type', type: 'select', options: ['Commendation', 'Review', 'Warning'] },
+          { key: 'remarks', label: 'Remarks', type: 'text' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Excellent', 'Good', 'Needs Action'], badge: true }
+        ]
+      },
+      employers: {
+        title: 'Foreign & Local Employers',
+        columns: [
+          { key: 'company', label: 'Company Name', type: 'text', required: true },
+          { key: 'country', label: 'Country', type: 'text', required: true },
+          { key: 'contactPerson', label: 'Contact Person', type: 'text' },
+          { key: 'email', label: 'Email', type: 'email' },
+          { key: 'activeDemands', label: 'Active Demands', type: 'number' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'], badge: true }
+        ]
+      },
+      'job-orders': {
+        title: 'Job Orders & Demands',
+        columns: [
+          { key: 'orderNo', label: 'Order No', type: 'text', required: true },
+          { key: 'employer', label: 'Employer', type: 'text', required: true },
+          { key: 'trade', label: 'Trade / Position', type: 'text' },
+          { key: 'country', label: 'Country', type: 'text' },
+          { key: 'quota', label: 'Quota', type: 'number' },
+          { key: 'filled', label: 'Filled', type: 'number' },
+          { key: 'salary', label: 'Offered Salary', type: 'text' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Open', 'Urgent', 'Closed'], badge: true }
+        ]
+      },
+      clients: {
+        title: 'Partner Clients',
+        columns: [
+          { key: 'name', label: 'Client Name', type: 'text', required: true },
+          { key: 'location', label: 'Location', type: 'text' },
+          { key: 'phone', label: 'Phone', type: 'text' },
+          { key: 'agreementNo', label: 'Agreement No', type: 'text' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Pending', 'Expired'], badge: true }
+        ]
+      },
+      candidates: {
+        title: 'Candidates & CVs',
+        columns: [
+          { key: 'candId', label: 'Cand ID', type: 'text', required: true },
+          { key: 'name', label: 'Candidate Name', type: 'text', required: true },
+          { key: 'trade', label: 'Trade / Skill', type: 'text' },
+          { key: 'passportNo', label: 'Passport No', type: 'text' },
+          { key: 'country', label: 'Target Country', type: 'text' },
+          { key: 'phone', label: 'Phone', type: 'text' },
+          { key: 'status', label: 'Stage', type: 'select', options: ['New', 'Interviewed', 'Selected', 'Deployed'], badge: true }
+        ]
+      },
+      passports: {
+        title: 'Passport Custody & Alerts',
+        columns: [
+          { key: 'passportNo', label: 'Passport No', type: 'text', required: true },
+          { key: 'holderName', label: 'Holder Name', type: 'text', required: true },
+          { key: 'issueDate', label: 'Issue Date', type: 'date' },
+          { key: 'expiryDate', label: 'Expiry Date', type: 'date' },
+          { key: 'custody', label: 'Custody', type: 'select', options: ['Office Vault', 'Embassy', 'Candidate'] },
+          { key: 'status', label: 'Status', type: 'select', options: ['Valid', 'Expiring Soon', 'Expired'], badge: true }
+        ]
+      },
+      visas: {
+        title: 'Visa Processing',
+        columns: [
+          { key: 'visaNo', label: 'Visa No', type: 'text', required: true },
+          { key: 'candidate', label: 'Candidate', type: 'text', required: true },
+          { key: 'country', label: 'Country', type: 'text' },
+          { key: 'visaType', label: 'Type', type: 'select', options: ['Work', 'Employment', 'Visit', 'Residence'] },
+          { key: 'expiryDate', label: 'Expiry Date', type: 'date' },
+          { key: 'status', label: 'Stamping Status', type: 'select', options: ['Stamped', 'Processing', 'Pending', 'Cancelled'], badge: true }
+        ]
+      },
+      recruitment: {
+        title: 'Deployment Pipeline',
+        columns: [
+          { key: 'candidate', label: 'Candidate', type: 'text', required: true },
+          { key: 'employer', label: 'Employer', type: 'text' },
+          { key: 'country', label: 'Country', type: 'text' },
+          { key: 'medical', label: 'Medical', type: 'select', options: ['Fit', 'Pending', 'Unfit'] },
+          { key: 'visa', label: 'Visa', type: 'select', options: ['Stamped', 'Processing', 'Pending'] },
+          { key: 'status', label: 'Stage', type: 'select', options: ['Processing', 'Ticket Ready', 'Deployed'], badge: true }
+        ]
+      },
+      travel: {
+        title: 'Travel & Flight Tickets',
+        columns: [
+          { key: 'pnr', label: 'PNR Code', type: 'text', required: true },
+          { key: 'candidate', label: 'Passenger', type: 'text', required: true },
+          { key: 'airline', label: 'Airline', type: 'text' },
+          { key: 'route', label: 'Route', type: 'text' },
+          { key: 'flightDate', label: 'Departure Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Confirmed', 'Flown', 'Rescheduled'], badge: true }
+        ]
+      },
+      medical: {
+        title: 'GAMCA / Medical Reports',
+        columns: [
+          { key: 'candidate', label: 'Candidate', type: 'text', required: true },
+          { key: 'center', label: 'Medical Center', type: 'text' },
+          { key: 'country', label: 'Country', type: 'text' },
+          { key: 'reportDate', label: 'Report Date', type: 'date' },
+          { key: 'status', label: 'Fitness', type: 'select', options: ['Fit', 'Pending', 'Unfit'], badge: true }
+        ]
+      },
+      training: {
+        title: 'Skill Training & TTC',
+        columns: [
+          { key: 'candidate', label: 'Candidate', type: 'text', required: true },
+          { key: 'center', label: 'Training Center', type: 'text' },
+          { key: 'trade', label: 'Trade', type: 'text' },
+          { key: 'batch', label: 'Batch', type: 'text' },
+          { key: 'status', label: 'Certificate', type: 'select', options: ['Certified', 'Ongoing', 'Pending'], badge: true }
+        ]
+      },
+      payments: {
+        title: 'Invoices & Payments',
+        columns: [
+          { key: 'invoiceNo', label: 'Invoice No', type: 'text', required: true },
+          { key: 'payer', label: 'Candidate / Client', type: 'text', required: true },
+          { key: 'amount', label: 'Amount', type: 'number' },
+          { key: 'paid', label: 'Paid', type: 'number' },
+          { key: 'date', label: 'Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Paid', 'Partial', 'Due'], badge: true }
+        ]
+      },
+      deposits: {
+        title: 'Security Deposits',
+        columns: [
+          { key: 'slipNo', label: 'Bank Slip No', type: 'text', required: true },
+          { key: 'name', label: 'Depositor', type: 'text', required: true },
+          { key: 'bank', label: 'Bank', type: 'text' },
+          { key: 'amount', label: 'Amount', type: 'number' },
+          { key: 'date', label: 'Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Held', 'Refunded', 'Pending'], badge: true }
+        ]
+      },
+      income: {
+        title: 'Income Records',
+        columns: [
+          { key: 'refNo', label: 'Ref No', type: 'text', required: true },
+          { key: 'source', label: 'Source', type: 'text', required: true },
+          { key: 'category', label: 'Category', type: 'select', options: ['Service Charge', 'Commission', 'Ticket Margin', 'Other'] },
+          { key: 'amount', label: 'Amount', type: 'number' },
+          { key: 'date', label: 'Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Received', 'Pending'], badge: true }
+        ]
+      },
+      expense: {
+        title: 'Operational Expenses',
+        columns: [
+          { key: 'refNo', label: 'Voucher No', type: 'text', required: true },
+          { key: 'title', label: 'Description', type: 'text', required: true },
+          { key: 'category', label: 'Category', type: 'select', options: ['Office Rent', 'Utilities', 'Salary', 'Travel', 'Embassy Fee', 'Marketing'] },
+          { key: 'amount', label: 'Amount', type: 'number' },
+          { key: 'date', label: 'Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Approved', 'Pending'], badge: true }
+        ]
+      },
+      suppliers: {
+        title: 'Suppliers & Vendors',
+        columns: [
+          { key: 'vendor', label: 'Vendor Name', type: 'text', required: true },
+          { key: 'service', label: 'Service Type', type: 'select', options: ['Air Ticket', 'Medical Center', 'Visa Agent', 'IT/Office'] },
+          { key: 'phone', label: 'Phone', type: 'text' },
+          { key: 'payable', label: 'Payable Balance', type: 'number' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Settled'], badge: true }
+        ]
+      },
+      assets: {
+        title: 'Assets & Inventory',
+        columns: [
+          { key: 'assetTag', label: 'Asset Tag', type: 'text', required: true },
+          { key: 'item', label: 'Equipment', type: 'text', required: true },
+          { key: 'serial', label: 'Serial No', type: 'text' },
+          { key: 'assignedTo', label: 'Assigned To', type: 'text' },
+          { key: 'status', label: 'Condition', type: 'select', options: ['Good', 'Maintenance', 'Retired'], badge: true }
+        ]
+      },
+      departments: {
+        title: 'Departments',
+        columns: [
+          { key: 'code', label: 'Code', type: 'text', required: true },
+          { key: 'name', label: 'Department Name', type: 'text', required: true },
+          { key: 'head', label: 'Head of Dept', type: 'text' },
+          { key: 'employees', label: 'Staff Count', type: 'number' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'], badge: true }
+        ]
+      },
+      branches: {
+        title: 'Branches',
+        columns: [
+          { key: 'code', label: 'Branch Code', type: 'text', required: true },
+          { key: 'name', label: 'Branch Name', type: 'text', required: true },
+          { key: 'city', label: 'City', type: 'text' },
+          { key: 'manager', label: 'Branch Manager', type: 'text' },
+          { key: 'phone', label: 'Phone', type: 'text' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'], badge: true }
+        ]
+      },
+      crm: {
+        title: 'Marketing Leads & CRM',
+        columns: [
+          { key: 'leadName', label: 'Lead / Prospect', type: 'text', required: true },
+          { key: 'phone', label: 'Phone', type: 'text' },
+          { key: 'source', label: 'Source', type: 'select', options: ['Facebook', 'Referral', 'Website', 'Walk-in'] },
+          { key: 'followUp', label: 'Follow-up Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['New', 'Follow-up', 'Converted', 'Lost'], badge: true }
+        ]
+      },
+      documents: {
+        title: 'Document Repository',
+        columns: [
+          { key: 'docNo', label: 'Doc No', type: 'text', required: true },
+          { key: 'title', label: 'Document Title', type: 'text', required: true },
+          { key: 'category', label: 'Category', type: 'select', options: ['Demand Letter', 'Agreement', 'NOC', 'License', 'Contract'] },
+          { key: 'uploadDate', label: 'Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Verified', 'Pending'], badge: true }
+        ]
+      },
+      notices: {
+        title: 'Notices & Tasks',
+        columns: [
+          { key: 'title', label: 'Notice / Task', type: 'text', required: true },
+          { key: 'assignedTo', label: 'Assigned To', type: 'text' },
+          { key: 'priority', label: 'Priority', type: 'select', options: ['High', 'Medium', 'Low'] },
+          { key: 'dueDate', label: 'Due Date', type: 'date' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Open', 'Completed'], badge: true }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. DEFAULT SEED DATA (NORTH BENGAL INTERNATIONAL)
+    // =========================================================================
+    function getSeedData() {
+      return {
+        settings: {
+          companyName: 'NORTH BENGAL INTERNATIONAL',
+          address: 'House 42, Road 11, Banani, Dhaka 1213, Bangladesh',
+          phone: '+880 1711-000999',
+          email: 'info@northbengalintl.com',
+          currency: 'BDT',
+          licenseNo: 'RL-1984 (Govt. Approved)'
+        },
+        roles: {
+          'Admin': { dashboard: true, hr: true, recruitment: true, finance: true, settings: true, export: true },
+          'HR Manager': { dashboard: true, hr: true, recruitment: false, finance: false, settings: false, export: true },
+          'Accountant': { dashboard: true, hr: false, recruitment: false, finance: true, settings: false, export: true },
+          'Recruitment Officer': { dashboard: true, hr: false, recruitment: true, finance: false, settings: false, export: false }
+        },
+        audit: [
+          { id: 'A-1', time: '2026-12-23 09:15 AM', user: 'Admin Director', action: 'SYSTEM', detail: 'Initialized North Bengal International ERP workspace' },
+          { id: 'A-2', time: '2026-12-23 09:22 AM', user: 'HR Manager', action: 'CREATE', detail: 'Updated December 2026 payroll sheet' },
+          { id: 'A-3', time: '2026-12-23 09:40 AM', user: 'Recruitment Officer', action: 'UPDATE', detail: 'Marked candidate Tariqul Islam visa as Stamped' }
+        ],
+        users: [
+          { id: 'u1', fullName: 'Md. Mahmudul Hasan', email: 'admin@northbengalintl.com', role: 'Super Admin', branch: 'Dhaka HQ', status: 'Active' },
+          { id: 'u2', fullName: 'Nusrat Jahan', email: 'hr@northbengalintl.com', role: 'HR Manager', branch: 'Dhaka HQ', status: 'Active' },
+          { id: 'u3', fullName: 'Kamrul Islam', email: 'accounts@northbengalintl.com', role: 'Accountant', branch: 'Dhaka HQ', status: 'Active' },
+          { id: 'u4', fullName: 'Sajib Ahmed', email: 'recruit.ctg@northbengalintl.com', role: 'Recruitment Officer', branch: 'Chattogram', status: 'Active' }
+        ],
+        hr: [
+          { id: 'h1', policyTitle: 'Annual Leave Policy 2026', category: 'Policy', owner: 'Nusrat Jahan', effectiveDate: '2026-01-01', status: 'Active' },
+          { id: 'h2', policyTitle: 'Q4 Staff Appraisal Cycle', category: 'Appraisal', owner: 'Nusrat Jahan', effectiveDate: '2026-12-15', status: 'Pending' }
+        ],
+        'emp-info': [
+          { id: 'e1', empId: 'NBI-101', name: 'Md. Mahmudul Hasan', department: 'Executive', designation: 'Managing Director', phone: '+880 1711-223344', salary: 120000, joinDate: '2020-03-01', status: 'Active' },
+          { id: 'e2', empId: 'NBI-102', name: 'Nusrat Jahan', department: 'HR & Admin', designation: 'HR Manager', phone: '+880 1712-334455', salary: 65000, joinDate: '2021-07-15', status: 'Active' },
+          { id: 'e3', empId: 'NBI-103', name: 'Kamrul Islam', department: 'Finance', designation: 'Senior Accountant', phone: '+880 1819-445566', salary: 58000, joinDate: '2022-01-10', status: 'Active' },
+          { id: 'e4', empId: 'NBI-104', name: 'Farhana Akter', department: 'Recruitment', designation: 'Visa Officer', phone: '+880 1911-556677', salary: 42000, joinDate: '2023-05-01', status: 'Active' },
+          { id: 'e5', empId: 'NBI-105', name: 'Sajib Ahmed', department: 'Operations', designation: 'Branch Coordinator', phone: '+880 1611-667788', salary: 38000, joinDate: '2024-02-01', status: 'On Leave' }
+        ],
+        attendance: [
+          { id: 'at1', date: '2026-12-23', empName: 'Md. Mahmudul Hasan', checkIn: '08:55 AM', checkOut: '06:05 PM', status: 'Present' },
+          { id: 'at2', date: '2026-12-23', empName: 'Nusrat Jahan', checkIn: '09:02 AM', checkOut: '06:00 PM', status: 'Present' },
+          { id: 'at3', date: '2026-12-23', empName: 'Kamrul Islam', checkIn: '09:28 AM', checkOut: '--', status: 'Late' },
+          { id: 'at4', date: '2026-12-23', empName: 'Sajib Ahmed', checkIn: '--', checkOut: '--', status: 'Absent' }
+        ],
+        leave: [
+          { id: 'lv1', empName: 'Sajib Ahmed', leaveType: 'Annual', fromDate: '2026-12-22', toDate: '2026-12-26', days: 5, status: 'Approved' },
+          { id: 'lv2', empName: 'Farhana Akter', leaveType: 'Casual', fromDate: '2026-12-28', toDate: '2026-12-29', days: 2, status: 'Pending' }
+        ],
+        payroll: [
+          { id: 'pr1', month: 'Dec 2026', empName: 'Md. Mahmudul Hasan', basic: 120000, allowance: 25000, deduction: 0, netPay: 145000, status: 'Paid' },
+          { id: 'pr2', month: 'Dec 2026', empName: 'Nusrat Jahan', basic: 65000, allowance: 12000, deduction: 2000, netPay: 75000, status: 'Paid' },
+          { id: 'pr3', month: 'Dec 2026', empName: 'Kamrul Islam', basic: 58000, allowance: 10000, deduction: 0, netPay: 68000, status: 'Unpaid' },
+          { id: 'pr4', month: 'Dec 2026', empName: 'Farhana Akter', basic: 42000, allowance: 8000, deduction: 500, netPay: 49500, status: 'Unpaid' }
+        ],
+        loan: [
+          { id: 'ln1', empName: 'Kamrul Islam', amount: 50000, installment: 5000, balanceDue: 30000, date: '2026-08-01', status: 'Active' },
+          { id: 'ln2', empName: 'Farhana Akter', amount: 20000, installment: 5000, balanceDue: 0, date: '2026-02-10', status: 'Cleared' }
+        ],
+        performance: [
+          { id: 'pf1', empName: 'Farhana Akter', period: 'Q4 2026', kpiScore: 94, recordType: 'Commendation', remarks: 'Zero visa rejection rate', status: 'Excellent' },
+          { id: 'pf2', empName: 'Kamrul Islam', period: 'Q4 2026', kpiScore: 86, recordType: 'Review', remarks: 'Consistent monthly closings', status: 'Good' }
+        ],
+        employers: [
+          { id: 'em1', company: 'Al-Futtaim Construction LLC', country: 'Saudi Arabia', contactPerson: 'Khalid Al-Harbi', email: 'hr@alfuttaim-ksa.example', activeDemands: 3, status: 'Active' },
+          { id: 'em2', company: 'Emirates Logistics Group', country: 'UAE', contactPerson: 'Rashid Mansoor', email: 'talent@elg-uae.example', activeDemands: 2, status: 'Active' },
+          { id: 'em3', company: 'Kuala Lumpur Infra Bhd', country: 'Malaysia', contactPerson: 'Tan Wei Ming', email: 'jobs@klinfra.example', activeDemands: 1, status: 'Active' }
+        ],
+        'job-orders': [
+          { id: 'jo1', orderNo: 'JO-2026-01', employer: 'Al-Futtaim Construction LLC', trade: 'Electrician', country: 'Saudi Arabia', quota: 50, filled: 32, salary: '1,800 SAR', status: 'Open' },
+          { id: 'jo2', orderNo: 'JO-2026-02', employer: 'Emirates Logistics Group', trade: 'Warehouse Operator', country: 'UAE', quota: 30, filled: 24, salary: '1,650 AED', status: 'Urgent' },
+          { id: 'jo3', orderNo: 'JO-2026-03', employer: 'Kuala Lumpur Infra Bhd', trade: 'Welder (6G)', country: 'Malaysia', quota: 25, filled: 25, salary: '2,200 MYR', status: 'Closed' }
+        ],
+        clients: [
+          { id: 'cl1', name: 'Riyadh Manpower Hub', location: 'Riyadh, KSA', phone: '+966 50 123 4567', agreementNo: 'AG-KSA-88', status: 'Active' },
+          { id: 'cl2', name: 'Gulf Star Recruiters', location: 'Dubai, UAE', phone: '+971 52 987 6543', agreementNo: 'AG-UAE-41', status: 'Active' }
+        ],
+        candidates: [
+          { id: 'c1', candId: 'CAN-501', name: 'Tariqul Islam', trade: 'Electrician', passportNo: 'A08421903', country: 'Saudi Arabia', phone: '+880 1715-998811', status: 'Selected' },
+          { id: 'c2', candId: 'CAN-502', name: 'Md. Rakibul Hasan', trade: 'Warehouse Operator', passportNo: 'B09112456', country: 'UAE', phone: '+880 1812-443322', status: 'Deployed' },
+          { id: 'c3', candId: 'CAN-503', name: 'Ashraful Alam', trade: 'Welder (6G)', passportNo: 'A07755129', country: 'Malaysia', phone: '+880 1914-776655', status: 'Interviewed' },
+          { id: 'c4', candId: 'CAN-504', name: 'Sohel Rana', trade: 'Plumber', passportNo: 'B06223344', country: 'Saudi Arabia', phone: '+880 1720-112299', status: 'New' }
+        ],
+        passports: [
+          { id: 'p1', passportNo: 'A08421903', holderName: 'Tariqul Islam', issueDate: '2022-04-12', expiryDate: '2032-04-11', custody: 'Embassy', status: 'Valid' },
+          { id: 'p2', passportNo: 'B09112456', holderName: 'Md. Rakibul Hasan', issueDate: '2021-01-10', expiryDate: '2027-01-09', custody: 'Candidate', status: 'Expiring Soon' },
+          { id: 'p3', passportNo: 'A07755129', holderName: 'Ashraful Alam', issueDate: '2023-06-20', expiryDate: '2033-06-19', custody: 'Office Vault', status: 'Valid' }
+        ],
+        visas: [
+          { id: 'v1', visaNo: 'KSA-992841', candidate: 'Tariqul Islam', country: 'Saudi Arabia', visaType: 'Work', expiryDate: '2028-12-10', status: 'Stamped' },
+          { id: 'v2', visaNo: 'UAE-774512', candidate: 'Md. Rakibul Hasan', country: 'UAE', visaType: 'Employment', expiryDate: '2028-11-20', status: 'Stamped' },
+          { id: 'v3', visaNo: 'MY-551029', candidate: 'Ashraful Alam', country: 'Malaysia', visaType: 'Work', expiryDate: '2027-10-15', status: 'Processing' }
+        ],
+        recruitment: [
+          { id: 'r1', candidate: 'Tariqul Islam', employer: 'Al-Futtaim Construction LLC', country: 'Saudi Arabia', medical: 'Fit', visa: 'Stamped', status: 'Ticket Ready' },
+          { id: 'r2', candidate: 'Md. Rakibul Hasan', employer: 'Emirates Logistics Group', country: 'UAE', medical: 'Fit', visa: 'Stamped', status: 'Deployed' },
+          { id: 'r3', candidate: 'Ashraful Alam', employer: 'Kuala Lumpur Infra Bhd', country: 'Malaysia', medical: 'Pending', visa: 'Processing', status: 'Processing' }
+        ],
+        travel: [
+          { id: 'tr1', pnr: 'SV892K', candidate: 'Tariqul Islam', airline: 'Saudia', route: 'DAC → RUH', flightDate: '2026-12-29', status: 'Confirmed' },
+          { id: 'tr2', pnr: 'EK585M', candidate: 'Md. Rakibul Hasan', airline: 'Emirates', route: 'DAC → DXB', flightDate: '2026-12-12', status: 'Flown' }
+        ],
+        medical: [
+          { id: 'm1', candidate: 'Tariqul Islam', center: 'Al-Riyadh Medical Center Dhaka', country: 'Saudi Arabia', reportDate: '2026-11-25', status: 'Fit' },
+          { id: 'm2', candidate: 'Ashraful Alam', center: 'Best Care Medical Gulshan', country: 'Malaysia', reportDate: '2026-12-19', status: 'Pending' }
+        ],
+        training: [
+          { id: 'tn1', candidate: 'Tariqul Islam', center: 'Dhaka TTC Mirpur', trade: 'Electrician', batch: 'B-2026-11', status: 'Certified' },
+          { id: 'tn2', candidate: 'Sohel Rana', center: 'Bogura Technical Institute', trade: 'Plumber', batch: 'B-2026-12', status: 'Ongoing' }
+        ],
+        payments: [
+          { id: 'py1', invoiceNo: 'INV-2601', payer: 'Tariqul Islam', amount: 350000, paid: 350000, date: '2026-12-05', status: 'Paid' },
+          { id: 'py2', invoiceNo: 'INV-2602', payer: 'Ashraful Alam', amount: 280000, paid: 150000, date: '2026-12-14', status: 'Partial' },
+          { id: 'py3', invoiceNo: 'INV-2603', payer: 'Sohel Rana', amount: 320000, paid: 0, date: '2026-12-20', status: 'Due' }
+        ],
+        deposits: [
+          { id: 'dp1', slipNo: 'DBBL-9910', name: 'Ashraful Alam', bank: 'Dutch-Bangla Bank', amount: 50000, date: '2026-12-10', status: 'Held' }
+        ],
+        income: [
+          { id: 'in1', refNo: 'INC-101', source: 'Candidate Service Charge (Dec)', category: 'Service Charge', amount: 1450000, date: '2026-12-15', status: 'Received' },
+          { id: 'in2', refNo: 'INC-102', source: 'Employer Commission - Al-Futtaim', category: 'Commission', amount: 420000, date: '2026-12-20', status: 'Received' }
+        ],
+        expense: [
+          { id: 'ex1', refNo: 'EXP-201', title: 'Banani HQ Monthly Rent', category: 'Office Rent', amount: 140000, date: '2026-12-02', status: 'Approved' },
+          { id: 'ex2', refNo: 'EXP-202', title: 'Staff Salaries (Dec)', category: 'Salary', amount: 337500, date: '2026-12-05', status: 'Approved' },
+          { id: 'ex3', refNo: 'EXP-203', title: 'Embassy Attestation & Courier', category: 'Embassy Fee', amount: 65000, date: '2026-12-18', status: 'Approved' }
+        ],
+        suppliers: [
+          { id: 'sp1', vendor: 'SkyLine Travel Agency', service: 'Air Ticket', phone: '+880 1713-887766', payable: 185000, status: 'Active' },
+          { id: 'sp2', vendor: 'Al-Riyadh Medical Center', service: 'Medical Center', phone: '+880 2-9881122', payable: 0, status: 'Settled' }
+        ],
+        assets: [
+          { id: 'as1', assetTag: 'NBI-PC-01', item: 'Dell Latitude 5430 Laptop', serial: 'DL5430-8812', assignedTo: 'Nusrat Jahan', status: 'Good' },
+          { id: 'as2', assetTag: 'NBI-PR-02', item: 'HP LaserJet Pro MFP', serial: 'HP-77219', assignedTo: 'Reception', status: 'Good' }
+        ],
+        departments: [
+          { id: 'd1', code: 'DEP-01', name: 'Executive', head: 'Md. Mahmudul Hasan', employees: 2, status: 'Active' },
+          { id: 'd2', code: 'DEP-02', name: 'HR & Admin', head: 'Nusrat Jahan', employees: 4, status: 'Active' },
+          { id: 'd3', code: 'DEP-03', name: 'Recruitment & Visa', head: 'Farhana Akter', employees: 8, status: 'Active' },
+          { id: 'd4', code: 'DEP-04', name: 'Finance & Accounts', head: 'Kamrul Islam', employees: 3, status: 'Active' }
+        ],
+        branches: [
+          { id: 'b1', code: 'BR-DAC', name: 'Dhaka HQ', city: 'Dhaka', manager: 'Md. Mahmudul Hasan', phone: '+880 1711-000999', status: 'Active' },
+          { id: 'b2', code: 'BR-CTG', name: 'Chattogram Branch', city: 'Chattogram', manager: 'Sajib Ahmed', phone: '+880 1611-667788', status: 'Active' },
+          { id: 'b3', code: 'BR-SYL', name: 'Sylhet Office', city: 'Sylhet', manager: 'Tariq Mahmood', phone: '+880 1714-332211', status: 'Active' }
+        ],
+        crm: [
+          { id: 'cr1', leadName: 'Mizanur Rahman', phone: '+880 1755-123456', source: 'Facebook', followUp: '2026-12-25', status: 'Follow-up' },
+          { id: 'cr2', leadName: 'Jahidul Islam', phone: '+880 1855-987654', source: 'Referral', followUp: '2026-12-27', status: 'New' }
+        ],
+        documents: [
+          { id: 'dc1', docNo: 'DOC-001', title: 'Al-Futtaim Demand Letter 2026', category: 'Demand Letter', uploadDate: '2026-11-10', status: 'Verified' },
+          { id: 'dc2', docNo: 'DOC-002', title: 'BMET Recruiting License Renewal', category: 'License', uploadDate: '2026-08-18', status: 'Verified' }
+        ],
+        notices: [
+          { id: 'nt1', title: 'Submit final Dec flight manifest before 4 PM', assignedTo: 'Visa & Travel Team', priority: 'High', dueDate: '2026-12-24', status: 'Open' },
+          { id: 'nt2', title: 'Verify 5 new Saudi demand letter attestations', assignedTo: 'Farhana Akter', priority: 'Medium', dueDate: '2026-12-26', status: 'Open' }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 4. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'nbi_erp_db_v1';
+    let DB = {};
+    let currentView = 'dashboard';
+    let chartInstances = [];
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          DB = JSON.parse(raw);
+        } else {
+          DB = getSeedData();
+          saveDB();
+        }
+      } catch (e) {
+        DB = getSeedData();
+        saveDB();
+      }
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+      } catch (e) {
+        showToast('Storage quota exceeded or unavailable.', 'error');
+      }
+    }
+
+    function logAudit(action, detail) {
+      if (!DB.audit) DB.audit = [];
+      const now = new Date();
+      DB.audit.unshift({
+        id: 'A-' + Date.now(),
+        time: now.toLocaleString('en-GB', { hour12: true }),
+        user: 'Admin Director',
+        action,
+        detail
+      });
+      if (DB.audit.length > 200) DB.audit.pop();
+      saveDB();
+    }
+
+    function formatMoney(num) {
+      const curr = (DB.settings && DB.settings.currency) || 'BDT';
+      const val = Number(num) || 0;
+      return `${curr === 'USD' ? '$' : '৳'}${val.toLocaleString()}`;
+    }
+
+    function statusBadge(val) {
+      const v = String(val || '').toLowerCase();
+      let cls = 'bg-slate-100 text-slate-700';
+      if (['active', 'present', 'approved', 'paid', 'stamped', 'fit', 'certified', 'confirmed', 'flown', 'received', 'verified', 'good', 'excellent', 'settled', 'cleared', 'completed', 'deployed', 'converted', 'valid', 'open'].includes(v)) {
+        cls = 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200';
+      } else if (['pending', 'late', 'partial', 'processing', 'ongoing', 'follow-up', 'expiring soon', 'medium', 'held', 'interviewed', 'selected', 'ticket ready', 'new', 'on leave'].includes(v)) {
+        cls = 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200';
+      } else if (['absent', 'rejected', 'unpaid', 'unfit', 'due', 'expired', 'cancelled', 'urgent', 'high', 'inactive', 'suspended', 'lost', 'resigned', 'needs action'].includes(v)) {
+        cls = 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200';
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${cls}">${escapeHtml(val)}</span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const colors = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-indigo-600' : 'bg-emerald-600';
+      const el = document.createElement('div');
+      el.className = `${colors} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 pointer-events-auto fade-in`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+      c.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    // =========================================================================
+    // 5. SIDEBAR & NAVIGATION
+    // =========================================================================
+    function renderSidebar(filterText = '') {
+      const nav = document.getElementById('sidebar-nav');
+      const q = filterText.trim().toLowerCase();
+      let html = '';
+
+      MENU_GROUPS.forEach(group => {
+        const items = group.items.filter(i => !q || i.name.toLowerCase().includes(q) || i.num.includes(q));
+        if (!items.length) return;
+        html += `<div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">${group.label}</div>
+          <div class="space-y-0.5">`;
+        items.forEach(item => {
+          const active = currentView === item.id;
+          const activeCls = active
+            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-900/40'
+            : 'text-slate-300 hover:bg-slate-800/80 hover:text-white';
+          html += `
+            <button onclick="navigateTo('${item.id}')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-medium transition ${activeCls}">
+              <span class="w-5 h-5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'} text-[10px] font-bold flex items-center justify-center shrink-0">${item.num}</span>
+              <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 opacity-90"></i>
+              <span class="truncate">${item.name}</span>
+            </button>`;
+        });
+        html += `</div></div>`;
+      });
+
+      nav.innerHTML = html || `<div class="text-xs text-slate-500 text-center py-6">No matching menu item</div>`;
+      lucide.createIcons();
+    }
+
+    function toggleMobileSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function navigateTo(viewId, extraParam = '') {
+      if (viewId === 'logout') {
+        confirmLogout();
+        return;
+      }
+      currentView = viewId;
+      toggleMobileSidebar(false);
+      destroyCharts();
+
+      const item = ALL_MENU_ITEMS.find(i => i.id === viewId) || ALL_MENU_ITEMS[0];
+      document.getElementById('page-title').textContent = `${item.num} ${item.name}`;
+      document.getElementById('page-subtitle').textContent = item.subtitle;
+
+      renderSidebar(document.getElementById('sidebar-filter').value);
+
+      const main = document.getElementById('main-content');
+      main.innerHTML = '';
+
+      if (viewId === 'dashboard') renderDashboard(main);
+      else if (viewId === 'emp-reg') renderEmployeeRegistration(main);
+      else if (viewId === 'accounts') renderAccountsView(main);
+      else if (viewId === 'reports') renderReportsView(main);
+      else if (viewId === 'global-search') renderGlobalSearch(main, extraParam);
+      else if (viewId === 'print-center') renderPrintCenter(main);
+      else if (viewId === 'settings') renderSettingsView(main);
+      else if (viewId === 'roles') renderRolesView(main);
+      else if (viewId === 'backup') renderBackupView(main);
+      else if (viewId === 'audit') renderAuditView(main);
+      else if (MODULE_SCHEMAS[viewId]) renderCrudModule(main, viewId);
+      else renderDashboard(main);
+
+      lucide.createIcons();
+    }
+
+    function destroyCharts() {
+      chartInstances.forEach(c => { try { c.destroy(); } catch (e) {} });
+      chartInstances = [];
+    }
+
+    // =========================================================================
+    // 6. VIEW: 01 DASHBOARD
+    // =========================================================================
+    function renderDashboard(container) {
+      const totalIncome = (DB.income || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const totalExpense = (DB.expense || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const netProfit = totalIncome - totalExpense;
+      const totalCandidates = (DB.candidates || []).length;
+      const totalEmployees = (DB['emp-info'] || []).length;
+      const pendingLeaves = (DB.leave || []).filter(l => l.status === 'Pending').length;
+      const stampedVisas = (DB.visas || []).filter(v => v.status === 'Stamped').length;
+
+      container.innerHTML = `
+        <div class="space-y-6 fade-in">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            ${kpiCard('Total Revenue', formatMoney(totalIncome), '+18.4% this month', 'trending-up', 'indigo')}
+            ${kpiCard('Net Profit', formatMoney(netProfit), `Expense: ${formatMoney(totalExpense)}`, 'wallet', 'emerald')}
+            ${kpiCard('Active Candidates', totalCandidates, `${stampedVisas} Visas Stamped`, 'user-search', 'sky')}
+            ${kpiCard('Total Employees', totalEmployees, `${pendingLeaves} Leave Pending`, 'users', 'amber')}
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Revenue vs Expense Overview</h3>
+                  <p class="text-xs text-slate-500">Last 6 months financial performance</p>
+                </div>
+                <button onclick="navigateTo('accounts')" class="text-xs font-semibold text-indigo-600 hover:underline">View Ledger →</button>
+              </div>
+              <div class="h-64"><canvas id="chart-finance"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="text-sm font-bold text-slate-900 mb-1">Deployment by Country</h3>
+              <p class="text-xs text-slate-500 mb-4">Active demand &amp; candidate share</p>
+              <div class="h-64 flex items-center justify-center"><canvas id="chart-country"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Quick Actions & Recent Activity -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="text-sm font-bold text-slate-900 mb-4">Quick Actions</h3>
+              <div class="grid grid-cols-2 gap-3">
+                ${quickBtn('Add Candidate', 'user-plus', 'candidates', 'indigo')}
+                ${quickBtn('Register Staff', 'briefcase', 'emp-reg', 'emerald')}
+                ${quickBtn('Record Payment', 'credit-card', 'payments', 'sky')}
+                ${quickBtn('Print Report', 'printer', 'print-center', 'amber')}
+                ${quickBtn('Smart Search', 'search', 'global-search', 'violet')}
+                ${quickBtn('Backup Data', 'database', 'backup', 'slate')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-900">Recent System Activity</h3>
+                <button onclick="navigateTo('audit')" class="text-xs font-semibold text-indigo-600 hover:underline">Full Audit Log →</button>
+              </div>
+              <div class="space-y-3">
+                ${(DB.audit || []).slice(0, 5).map(a => `
+                  <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold mt-0.5">${escapeHtml(a.action)}</span>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-xs font-medium text-slate-800">${escapeHtml(a.detail)}</p>
+                      <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(a.user)} • ${escapeHtml(a.time)}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Initialize Chart.js charts
+      const ctx1 = document.getElementById('chart-finance');
+      if (ctx1) {
+        chartInstances.push(new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [
+              { label: 'Income', data: [1200000, 1450000, 1320000, 1680000, 1590000, totalIncome], backgroundColor: '#4f46e5', borderRadius: 6 },
+              { label: 'Expense', data: [510000, 480000, 530000, 610000, 520000, totalExpense], backgroundColor: '#cbd5e1', borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+        }));
+      }
+
+      const ctx2 = document.getElementById('chart-country');
+      if (ctx2) {
+        chartInstances.push(new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['Saudi Arabia', 'UAE', 'Malaysia', 'Qatar'],
+            datasets: [{ data: [48, 28, 16, 8], backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b'], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        }));
+      }
+    }
+
+    function kpiCard(title, value, sub, icon, color) {
+      const map = {
+        indigo: 'bg-indigo-50 text-indigo-600',
+        emerald: 'bg-emerald-50 text-emerald-600',
+        sky: 'bg-sky-50 text-sky-600',
+        amber: 'bg-amber-50 text-amber-600'
+      };
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">${title}</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1.5">${value}</p>
+            <p class="text-xs text-slate-500 mt-1">${sub}</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl ${map[color]} flex items-center justify-center shrink-0">
+            <i data-lucide="${icon}" class="w-5 h-5"></i>
+          </div>
+        </div>`;
+    }
+
+    function quickBtn(label, icon, target, color) {
+      return `
+        <button onclick="navigateTo('${target}')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 hover:border-indigo-200 transition flex flex-col items-center gap-1.5 text-center group">
+          <i data-lucide="${icon}" class="w-5 h-5 text-${color}-600 group-hover:scale-110 transition"></i>
+          <span class="text-[11px] font-semibold text-slate-700">${label}</span>
+        </button>`;
+    }
+
+    // =========================================================================
+    // 7. SCHEMA-DRIVEN CRUD ENGINE (MODULES 02–32)
+    // =========================================================================
+    function renderCrudModule(container, moduleId, searchQuery = '') {
+      const schema = MODULE_SCHEMAS[moduleId];
+      const rows = DB[moduleId] || [];
+      const q = searchQuery.toLowerCase();
+      const filtered = rows.filter(r => !q || Object.values(r).some(v => String(v).toLowerCase().includes(q)));
+
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <!-- Toolbar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1 max-w-md">
+              <div class="relative w-full">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" placeholder="Search ${schema.title}..." value="${escapeHtml(searchQuery)}"
+                  oninput="renderCrudModule(document.getElementById('main-content'), '${moduleId}', this.value)"
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-xs" />
+              </div>
+              <span class="text-xs font-semibold text-slate-500 shrink-0">${filtered.length} records</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="exportModuleCSV('${moduleId}')" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-4 h-4"></i> CSV
+              </button>
+              <button onclick="openCrudModal('${moduleId}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add New
+              </button>
+            </div>
+          </div>
+
+          <!-- Data Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase tracking-wider text-[10px]">
+                  <tr>
+                    ${schema.columns.map(c => `<th class="px-4 py-3 font-bold whitespace-nowrap">${c.label}</th>`).join('')}
+                    <th class="px-4 py-3 font-bold text-right whitespace-nowrap">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.length === 0 ? `
+                    <tr><td colspan="${schema.columns.length + 1}" class="px-4 py-10 text-center text-slate-400">No records found. Click "Add New" to create one.</td></tr>
+                  ` : filtered.map(row => `
+                    <tr class="hover:bg-slate-50/80 transition">
+                      ${schema.columns.map(c => {
+                        const val = row[c.key] ?? '';
+                        if (c.badge) return `<td class="px-4 py-3 whitespace-nowrap">${statusBadge(val)}</td>`;
+                        if (c.type === 'number' && ['salary','basic','allowance','deduction','netPay','amount','paid','payable','installment','balanceDue'].includes(c.key)) {
+                          return `<td class="px-4 py-3 whitespace-nowrap font-semibold text-slate-800">${formatMoney(val)}</td>`;
+                        }
+                        return `<td class="px-4 py-3 whitespace-nowrap text-slate-700">${escapeHtml(val)}</td>`;
+                      }).join('')}
+                      <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                          ${(schema.actions || []).includes('approveReject') && row.status === 'Pending' ? `
+                            <button onclick="quickUpdateStatus('${moduleId}','${row.id}','Approved')" title="Approve" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100"><i data-lucide="check" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="quickUpdateStatus('${moduleId}','${row.id}','Rejected')" title="Reject" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                          ` : ''}
+                          ${(schema.actions || []).includes('markPaid') && row.status !== 'Paid' ? `
+                            <button onclick="quickUpdateStatus('${moduleId}','${row.id}','Paid')" title="Mark Paid" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i></button>
+                          ` : ''}
+                          <button onclick="openCrudModal('${moduleId}','${row.id}')" title="Edit" class="p-1.5 rounded-lg hover:bg-indigo-50 text-indigo-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                          <button onclick="deleteRecord('${moduleId}','${row.id}')" title="Delete" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function openCrudModal(moduleId, recordId = null) {
+      const schema = MODULE_SCHEMAS[moduleId];
+      const existing = recordId ? (DB[moduleId] || []).find(r => r.id === recordId) : null;
+      const title = existing ? `Edit ${schema.title}` : `Add New ${schema.title}`;
+
+      const formFields = schema.columns.map(c => {
+        const val = existing ? (existing[c.key] ?? '') : (c.options ? c.options[0] : '');
+        if (c.type === 'select') {
+          return `<div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">${c.label}</label>
+            <select name="${c.key}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-indigo-500 outline-none bg-white">
+              ${c.options.map(opt => `<option value="${opt}" ${val === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+            </select>
+          </div>`;
+        }
+        return `<div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">${c.label}${c.required ? ' *' : ''}</label>
+          <input type="${c.type || 'text'}" name="${c.key}" value="${escapeHtml(val)}" ${c.required ? 'required' : ''}
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-indigo-500 outline-none" />
+        </div>`;
+      }).join('');
+
+      showModal(title, `<form id="crud-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">${formFields}</form>`, `
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button onclick="saveCrudRecord('${moduleId}', ${recordId ? `'${recordId}'` : 'null'})" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save Record</button>
+      `);
+    }
+
+    function saveCrudRecord(moduleId, recordId) {
+      const form = document.getElementById('crud-form');
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const data = {};
+      MODULE_SCHEMAS[moduleId].columns.forEach(c => {
+        let v = fd.get(c.key);
+        data[c.key] = c.type === 'number' ? Number(v || 0) : v;
+      });
+      if (!DB[moduleId]) DB[moduleId] = [];
+
+      if (recordId) {
+        const idx = DB[moduleId].findIndex(r => r.id === recordId);
+        if (idx !== -1) DB[moduleId][idx] = { ...DB[moduleId][idx], ...data };
+        logAudit('UPDATE', `Updated record in ${MODULE_SCHEMAS[moduleId].title}`);
+        showToast('Record updated successfully!');
+      } else {
+        data.id = moduleId.slice(0, 2) + '-' + Date.now();
+        DB[moduleId].unshift(data);
+        logAudit('CREATE', `Added new record to ${MODULE_SCHEMAS[moduleId].title}`);
+        showToast('New record added!');
+      }
+      saveDB();
+      closeModal();
+      renderCrudModule(document.getElementById('main-content'), moduleId);
+    }
+
+    function quickUpdateStatus(moduleId, recordId, newStatus) {
+      const row = (DB[moduleId] || []).find(r => r.id === recordId);
+      if (!row) return;
+      row.status = newStatus;
+      logAudit('UPDATE', `Changed status to ${newStatus} in ${MODULE_SCHEMAS[moduleId].title}`);
+      saveDB();
+      showToast(`Status updated to ${newStatus}`);
+      renderCrudModule(document.getElementById('main-content'), moduleId);
+    }
+
+    function deleteRecord(moduleId, recordId) {
+      showModal('Confirm Delete', `<p class="text-sm text-slate-600">Are you sure you want to delete this record from <strong>${MODULE_SCHEMAS[moduleId].title}</strong>? This action will be logged in the Audit Log.</p>`, `
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button>
+        <button onclick="confirmDelete('${moduleId}','${recordId}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Delete</button>
+      `);
+    }
+
+    function confirmDelete(moduleId, recordId) {
+      DB[moduleId] = (DB[moduleId] || []).filter(r => r.id !== recordId);
+      logAudit('DELETE', `Deleted a record from ${MODULE_SCHEMAS[moduleId].title}`);
+      saveDB();
+      closeModal();
+      showToast('Record deleted', 'info');
+      renderCrudModule(document.getElementById('main-content'), moduleId);
+    }
+
+    function exportModuleCSV(moduleId) {
+      const schema = MODULE_SCHEMAS[moduleId];
+      const rows = DB[moduleId] || [];
+      const header = schema.columns.map(c => `"${c.label}"`).join(',');
+      const body = rows.map(r => schema.columns.map(c => `"${String(r[c.key] ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([header + '\n' + body], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nbi_${moduleId}_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast(`Exported ${schema.title} CSV`);
+    }
+
+    // =========================================================================
+    // 8. SPECIAL DEDICATED VIEWS (04, 25, 33, 34, 35, 36, 37, 38, 39, 40)
+    // =========================================================================
+    function renderEmployeeRegistration(container) {
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden fade-in">
+          <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center"><i data-lucide="user-plus" class="w-5 h-5"></i></div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">New Employee Registration Form</h3>
+              <p class="text-xs text-slate-500">Directly adds employee to 05 Employee Information directory</p>
+            </div>
+          </div>
+          <form id="emp-reg-form" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Employee ID *</label><input name="empId" value="NBI-${Math.floor(200 + Math.random()*700)}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label><input name="name" required placeholder="e.g. Tanvir Ahmed" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Department</label><select name="department" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"><option>Recruitment</option><option>HR &amp; Admin</option><option>Finance</option><option>Operations</option><option>Marketing</option></select></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Designation *</label><input name="designation" required placeholder="e.g. Visa Officer" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label><input name="phone" placeholder="+880 17XX-XXXXXX" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Basic Salary *</label><input type="number" name="salary" required value="35000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Joining Date</label><input type="date" name="joinDate" value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Status</label><select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"><option>Active</option><option>On Leave</option></select></div>
+            <div class="sm:col-span-2 pt-3 flex justify-end gap-2 border-t border-slate-100">
+              <button type="reset" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Reset</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Register Employee</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.getElementById('emp-reg-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const obj = { id: 'e-' + Date.now() };
+        fd.forEach((v, k) => obj[k] = k === 'salary' ? Number(v) : v);
+        DB['emp-info'].unshift(obj);
+        logAudit('CREATE', `Registered new employee: ${obj.name} (${obj.empId})`);
+        saveDB();
+        showToast('Employee registered successfully!');
+        navigateTo('emp-info');
+      });
+    }
+
+    function renderAccountsView(container) {
+      const inc = (DB.income || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const exp = (DB.expense || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const net = inc - exp;
+      const ledger = [
+        ...(DB.income || []).map(i => ({ date: i.date, ref: i.refNo, desc: i.source, type: 'Credit', amount: i.amount })),
+        ...(DB.expense || []).map(e => ({ date: e.date, ref: e.refNo, desc: e.title, type: 'Debit', amount: e.amount }))
+      ].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      container.innerHTML = `
+        <div class="space-y-6 fade-in">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${kpiCard('Total Income (Credit)', formatMoney(inc), `${(DB.income||[]).length} entries`, 'trending-up', 'emerald')}
+            ${kpiCard('Total Expense (Debit)', formatMoney(exp), `${(DB.expense||[]).length} entries`, 'trending-down', 'amber')}
+            ${kpiCard('Net Profit / Balance', formatMoney(net), net >= 0 ? 'Profitable' : 'Deficit', 'wallet', 'indigo')}
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Combined General Ledger</h3>
+              <button onclick="navigateTo('print-center')" class="text-xs font-semibold text-indigo-600 hover:underline">Print Statement →</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-600 uppercase text-[10px]">
+                  <tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Ref</th><th class="px-4 py-3">Description</th><th class="px-4 py-3">Type</th><th class="px-4 py-3 text-right">Amount</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${ledger.map(l => `
+                    <tr>
+                      <td class="px-4 py-3">${escapeHtml(l.date)}</td>
+                      <td class="px-4 py-3 font-mono text-[11px]">${escapeHtml(l.ref)}</td>
+                      <td class="px-4 py-3 font-medium">${escapeHtml(l.desc)}</td>
+                      <td class="px-4 py-3">${statusBadge(l.type === 'Credit' ? 'Received' : 'Pending').replace('Received','Credit').replace('Pending','Debit')}</td>
+                      <td class="px-4 py-3 text-right font-bold ${l.type === 'Credit' ? 'text-emerald-600' : 'text-rose-600'}">${l.type === 'Credit' ? '+' : '-'}${formatMoney(l.amount)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReportsView(container) {
+      const modules = ['emp-info', 'candidates', 'passports', 'visas', 'payments', 'income', 'expense', 'payroll'];
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 fade-in">
+          ${modules.map(m => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">${MODULE_SCHEMAS[m].title}</h4>
+                <p class="text-xs text-slate-500 mt-1">${(DB[m] || []).length} total records available</p>
+              </div>
+              <button onclick="exportModuleCSV('${m}')" class="w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="download" class="w-4 h-4"></i> Download CSV
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderGlobalSearch(container, initialQuery = '') {
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="relative max-w-2xl mx-auto">
+              <i data-lucide="search" class="w-5 h-5 text-indigo-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input id="global-search-input" type="text" value="${escapeHtml(initialQuery)}" placeholder="Search employees, candidates, passports, visas, invoices, employers..."
+                oninput="runGlobalSearch(this.value)"
+                class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+            </div>
+          </div>
+          <div id="global-search-results" class="space-y-3"></div>
+        </div>
+      `;
+      runGlobalSearch(initialQuery);
+    }
+
+    function runGlobalSearch(q) {
+      const box = document.getElementById('global-search-results');
+      if (!box) return;
+      const term = (q || '').trim().toLowerCase();
+      if (!term) {
+        box.innerHTML = `<div class="text-center text-xs text-slate-400 py-10">Type a keyword above (e.g. "Tariqul", "Saudi", "A0842", "INV") to search across all modules instantly.</div>`;
+        return;
+      }
+      let hits = [];
+      Object.keys(MODULE_SCHEMAS).forEach(mod => {
+        (DB[mod] || []).forEach(row => {
+          if (Object.values(row).some(v => String(v).toLowerCase().includes(term))) {
+            hits.push({ mod, title: MODULE_SCHEMAS[mod].title, row });
+          }
+        });
+      });
+      if (!hits.length) {
+        box.innerHTML = `<div class="text-center text-xs text-slate-400 py-10">No matches found for "<strong>${escapeHtml(q)}</strong>".</div>`;
+        return;
+      }
+      box.innerHTML = hits.slice(0, 30).map(h => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-4 hover:border-indigo-300 transition">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">${h.title}</span>
+            <p class="text-xs font-semibold text-slate-800 mt-1.5 truncate">${escapeHtml(Object.values(h.row).slice(1, 5).join(' • '))}</p>
+          </div>
+          <button onclick="navigateTo('${h.mod}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white text-xs font-semibold shrink-0 transition">Open</button>
+        </div>
+      `).join('');
+    }
+
+    function renderPrintCenter(container) {
+      const s = DB.settings || {};
+      const rows = DB.candidates || [];
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="flex justify-end">
+            <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm flex items-center gap-2">
+              <i data-lucide="printer" class="w-4 h-4"></i> Print / Save as PDF
+            </button>
+          </div>
+          <div id="print-area" class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm max-w-4xl mx-auto">
+            <div class="border-b-2 border-slate-900 pb-4 mb-6 flex items-start justify-between">
+              <div>
+                <h1 class="text-xl font-extrabold text-slate-900">${escapeHtml(s.companyName)}</h1>
+                <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.address)}</p>
+                <p class="text-xs text-slate-600">${escapeHtml(s.phone)} • ${escapeHtml(s.email)}</p>
+              </div>
+              <div class="text-right text-xs text-slate-500">
+                <div class="font-bold text-slate-800">Official ERP Summary Report</div>
+                <div>Generated: ${new Date().toLocaleDateString()}</div>
+              </div>
+            </div>
+            <h3 class="text-sm font-bold mb-3">Candidate Deployment Summary (${rows.length})</h3>
+            <table class="w-full text-left text-xs border border-slate-300">
+              <thead class="bg-slate-100"><tr><th class="p-2 border">ID</th><th class="p-2 border">Name</th><th class="p-2 border">Trade</th><th class="p-2 border">Passport</th><th class="p-2 border">Country</th><th class="p-2 border">Stage</th></tr></thead>
+              <tbody>
+                ${rows.map(r => `<tr><td class="p-2 border">${escapeHtml(r.candId)}</td><td class="p-2 border font-semibold">${escapeHtml(r.name)}</td><td class="p-2 border">${escapeHtml(r.trade)}</td><td class="p-2 border">${escapeHtml(r.passportNo)}</td><td class="p-2 border">${escapeHtml(r.country)}</td><td class="p-2 border">${escapeHtml(r.status)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettingsView(container) {
+      const s = DB.settings || {};
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm fade-in">
+          <h3 class="text-sm font-bold text-slate-900 mb-4">Company &amp; System Settings</h3>
+          <form id="settings-form" class="space-y-4">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Company Name</label><input name="companyName" value="${escapeHtml(s.companyName)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Address</label><input name="address" value="${escapeHtml(s.address)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label><input name="phone" value="${escapeHtml(s.phone)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email</label><input name="email" value="${escapeHtml(s.email)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Currency</label><select name="currency" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"><option value="BDT" ${s.currency==='BDT'?'selected':''}>BDT (৳)</option><option value="USD" ${s.currency==='USD'?'selected':''}>USD ($)</option></select></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Recruiting License No</label><input name="licenseNo" value="${escapeHtml(s.licenseNo || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            </div>
+            <div class="pt-2 flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save Settings</button></div>
+          </form>
+        </div>
+      `;
+      document.getElementById('settings-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        fd.forEach((v, k) => DB.settings[k] = v);
+        saveDB();
+        logAudit('SETTINGS', 'Updated company settings');
+        showToast('Settings saved!');
+      });
+    }
+
+    function renderRolesView(container) {
+      const perms = ['dashboard', 'hr', 'recruitment', 'finance', 'settings', 'export'];
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden fade-in">
+          <div class="px-5 py-4 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Role &amp; Permission Matrix</h3></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 uppercase text-[10px] text-slate-600">
+                <tr><th class="px-4 py-3">Role</th>${perms.map(p => `<th class="px-4 py-3 text-center">${p}</th>`).join('')}</tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${Object.keys(DB.roles).map(role => `
+                  <tr>
+                    <td class="px-4 py-3 font-bold text-slate-800">${role}</td>
+                    ${perms.map(p => `
+                      <td class="px-4 py-3 text-center">
+                        <input type="checkbox" ${DB.roles[role][p] ? 'checked' : ''} onchange="DB.roles['${role}']['${p}']=this.checked; saveDB(); showToast('Permission updated');" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer" />
+                      </td>
+                    `).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBackupView(container) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <i data-lucide="download-cloud" class="w-8 h-8 text-indigo-600 mb-3"></i>
+            <h4 class="text-sm font-bold">Export JSON Backup</h4>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Download all localStorage ERP data as a single JSON file.</p>
+            <button onclick="exportJsonBackup()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Download Backup</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <i data-lucide="upload-cloud" class="w-8 h-8 text-emerald-600 mb-3"></i>
+            <h4 class="text-sm font-bold">Import JSON Backup</h4>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Restore data from a previously exported JSON backup file.</p>
+            <input type="file" accept=".json" onchange="importJsonBackup(event)" class="text-xs w-full" />
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <i data-lucide="rotate-ccw" class="w-8 h-8 text-rose-600 mb-3"></i>
+            <h4 class="text-sm font-bold">Reset to Demo Data</h4>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Restore original pre-seeded North Bengal International data.</p>
+            <button onclick="resetDemoData()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Reset Database</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nbi_erp_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('Full JSON backup downloaded!');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          DB = JSON.parse(e.target.result);
+          saveDB();
+          showToast('Backup restored successfully!');
+          navigateTo('dashboard');
+        } catch (err) {
+          showToast('Invalid JSON backup file!', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      DB = getSeedData();
+      saveDB();
+      showToast('Database reset to demo data!');
+      navigateTo('dashboard');
+    }
+
+    function renderAuditView(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden fade-in">
+          <div class="px-5 py-4 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">System Activity &amp; Audit Log</h3></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-[10px] uppercase text-slate-600">
+                <tr><th class="px-4 py-3">Timestamp</th><th class="px-4 py-3">User</th><th class="px-4 py-3">Action</th><th class="px-4 py-3">Details</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${(DB.audit || []).map(a => `
+                  <tr>
+                    <td class="px-4 py-3 whitespace-nowrap text-slate-500">${escapeHtml(a.time)}</td>
+                    <td class="px-4 py-3 font-semibold">${escapeHtml(a.user)}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">${escapeHtml(a.action)}</span></td>
+                    <td class="px-4 py-3 text-slate-700">${escapeHtml(a.detail)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MODAL, NOTIFICATIONS, LOGOUT & CLOCK
+    // =========================================================================
+    function showModal(title, bodyHtml, footerHtml = '') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml || `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold">Close</button>`;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function showNotificationsModal() {
+      const openNotices = (DB.notices || []).filter(n => n.status === 'Open');
+      showModal('Notifications & Pending Notices', `
+        <div class="space-y-2">
+          ${openNotices.length ? openNotices.map(n => `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+              <div class="font-bold text-slate-800">${escapeHtml(n.title)}</div>
+              <div class="text-slate-500 mt-0.5">Priority: ${escapeHtml(n.priority)} • Due: ${escapeHtml(n.dueDate)}</div>
+            </div>
+          `).join('') : '<p class="text-xs text-slate-500">All caught up! No pending notices.</p>'}
+        </div>
+      `);
+    }
+
+    function confirmLogout() {
+      showModal('Confirm Logout', `<p class="text-sm text-slate-600">Are you sure you want to log out of <strong>NORTH BENGAL INTERNATIONAL</strong>?</p>`, `
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Cancel</button>
+        <button onclick="executeLogout()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Logout</button>
+      `);
+    }
+
+    function executeLogout() {
+      closeModal();
+      logAudit('LOGOUT', 'User signed out');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      logAudit('LOGIN', 'User signed in via Login Portal');
+      showToast('Welcome back to North Bengal International ERP!');
+      navigateTo('dashboard');
+    });
+
+    function updateClock() {
+      const now = new Date();
+      const c = document.getElementById('live-clock');
+      const d = document.getElementById('live-date');
+      if (c) c.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (d) d.textContent = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDB();
+      renderSidebar();
+      navigateTo('dashboard');
+      updateClock();
+      setInterval(updateClock, 1000);
+    });
+  </script>
+</body>
+</html>
